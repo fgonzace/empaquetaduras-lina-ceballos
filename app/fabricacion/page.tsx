@@ -2,6 +2,7 @@ import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { HeroSection } from "@/components/HeroSection";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { createManufacturingRequest } from "@/app/fabricacion/actions";
 
 const steps = [
   ["Consulta", "Envíanos los datos de tu vehículo, muestra, plano o medida."],
@@ -35,25 +36,25 @@ export default function FabricationPage() {
         </section>
 
         <section id="consulta" className="mx-auto grid max-w-7xl gap-6 px-4 pb-10 sm:px-6 lg:grid-cols-[1.5fr_.8fr] lg:px-8">
-          <form className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
+          <form action={createManufacturingRequest} className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
             <h2 className="text-2xl font-black text-navy">Cuéntanos qué necesitas</h2>
             <p className="mt-1 text-sm text-slate-500">Completa el formulario y nos pondremos en contacto contigo.</p>
             <div className="mt-6 grid gap-4 md:grid-cols-3">
-              {["Nombre *", "Teléfono *", "Correo electrónico (opcional)", "Marca del vehículo *", "Modelo *", "Año *"].map((label) => (
-                <label key={label} className="text-sm font-bold text-navy">
-                  {label}
-                  <input className="mt-2 w-full rounded-md border border-zinc-200 px-3 py-2 font-normal" placeholder="Ej. Juan Pérez" />
-                </label>
-              ))}
+              <label className="text-sm font-bold text-navy">Nombre *<input name="name" required className="mt-2 w-full rounded-md border border-zinc-200 px-3 py-2 font-normal" placeholder="Ej. Juan Pérez" /></label>
+              <label className="text-sm font-bold text-navy">Teléfono *<input name="phone" required className="mt-2 w-full rounded-md border border-zinc-200 px-3 py-2 font-normal" placeholder="+56 9 1234 5678" /></label>
+              <label className="text-sm font-bold text-navy">Correo electrónico<input name="email" type="email" className="mt-2 w-full rounded-md border border-zinc-200 px-3 py-2 font-normal" placeholder="correo@ejemplo.cl" /></label>
+              <label className="text-sm font-bold text-navy">Marca del vehículo *<input name="vehicleBrand" required className="mt-2 w-full rounded-md border border-zinc-200 px-3 py-2 font-normal" placeholder="Ej. Hyundai" /></label>
+              <label className="text-sm font-bold text-navy">Modelo *<input name="vehicleModel" required className="mt-2 w-full rounded-md border border-zinc-200 px-3 py-2 font-normal" placeholder="Ej. Tucson" /></label>
+              <label className="text-sm font-bold text-navy">Año<input name="vehicleYear" type="number" min={1900} className="mt-2 w-full rounded-md border border-zinc-200 px-3 py-2 font-normal" placeholder="Ej. 2018" /></label>
             </div>
             <div className="mt-4 grid gap-4 md:grid-cols-2">
               <label className="text-sm font-bold text-navy">
                 Motor *
-                <input className="mt-2 w-full rounded-md border border-zinc-200 px-3 py-2 font-normal" placeholder="Ej. 2.8 Diésel" />
+                <input name="engine" required className="mt-2 w-full rounded-md border border-zinc-200 px-3 py-2 font-normal" placeholder="Ej. 2.8 Diésel" />
               </label>
               <label className="text-sm font-bold text-navy">
                 Tipo de empaquetadura *
-                <select className="mt-2 w-full rounded-md border border-zinc-200 px-3 py-2 font-normal">
+                <select name="gasketType" required className="mt-2 w-full rounded-md border border-zinc-200 px-3 py-2 font-normal">
                   <option>Empaquetadura de culata</option>
                   <option>Empaquetadura tapa válvula</option>
                   <option>Empaquetadura de cárter</option>
@@ -63,13 +64,17 @@ export default function FabricationPage() {
             </div>
             <label className="mt-4 block text-sm font-bold text-navy">
               Descripción de la solicitud *
-              <textarea className="mt-2 min-h-28 w-full rounded-md border border-zinc-200 px-3 py-2 font-normal" placeholder="Cuéntanos o describe la pieza que necesitas, medidas, referencia, material, etc." />
+              <textarea name="description" required className="mt-2 min-h-28 w-full rounded-md border border-zinc-200 px-3 py-2 font-normal" placeholder="Describe la pieza, medidas, referencia, material, etc." />
             </label>
             <div className="mt-4 flex flex-wrap gap-4 text-sm text-slate-600">
-              {["WhatsApp", "Llamada telefónica", "Correo electrónico"].map((item, index) => (
-                <label key={item} className="flex items-center gap-2">
-                  <input type="radio" name="contact" defaultChecked={index === 0} />
-                  {item}
+              {[
+                ["WHATSAPP", "WhatsApp"],
+                ["TELEFONO", "Llamada telefónica"],
+                ["EMAIL", "Correo electrónico"],
+              ].map(([value, label], index) => (
+                <label key={value} className="flex items-center gap-2">
+                  <input type="radio" name="contactPref" value={value} defaultChecked={index === 0} />
+                  {label}
                 </label>
               ))}
             </div>
@@ -86,15 +91,6 @@ export default function FabricationPage() {
                   <h3 className="font-extrabold text-navy">{item}</h3>
                   <p className="mt-1 text-sm leading-6 text-slate-600">Te asesoramos en cada paso para encontrar la mejor solución.</p>
                 </div>
-              ))}
-            </div>
-            <div className="rounded-lg border border-zinc-200 bg-white p-6 shadow-sm">
-              <h2 className="text-xl font-black text-navy">Preguntas frecuentes</h2>
-              {["¿Qué información necesito enviar?", "¿Cuánto tiempo tarda la fabricación?", "¿Puedo retirar mi pedido el mismo día?"].map((item) => (
-                <button key={item} className="mt-3 flex w-full justify-between rounded-md border border-zinc-200 px-4 py-3 text-left text-sm font-bold text-navy">
-                  {item}
-                  <span>+</span>
-                </button>
               ))}
             </div>
           </aside>

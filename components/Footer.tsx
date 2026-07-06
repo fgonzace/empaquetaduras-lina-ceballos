@@ -13,14 +13,14 @@ export function Footer() {
         </div>
         <div>
           <h3 className="font-bold">Información de contacto</h3>
-          <p className="mt-4 text-sm text-blue-100">Av. Las Industrias 1234<br />San Bernardo, Santiago</p>
+          <p className="mt-4 text-sm text-blue-100">Maipu 185<br />Concepcion, Bio Bio</p>
           <p className="mt-3 text-sm text-blue-100">+56 9 1234 5678</p>
-          <p className="mt-3 text-sm text-blue-100">ventas@empaquetaduraslinaceballos.cl</p>
+          <p className="mt-3 text-sm text-blue-100">empaquetadurasceballos2020@gmail.com</p>
         </div>
         <div>
           <h3 className="font-bold">Horario de atención</h3>
           <p className="mt-4 text-sm text-blue-100">Lunes a Viernes<br />09:00 a 18:00 hrs.</p>
-          <p className="mt-3 text-sm text-blue-100">Sábados<br />09:00 a 13:00 hrs.</p>
+          <p className="mt-3 text-sm text-blue-100">Sábados<br />09:00 a 14:00 hrs.</p>
         </div>
         <div>
           <h3 className="font-bold">Enlaces rápidos</h3>
@@ -38,7 +38,7 @@ export function Footer() {
         </div>
       </div>
       <div className="border-t border-white/10 px-4 py-4 text-center text-xs text-blue-100">
-        © 2024 Empaquetaduras Lina Ceballos. Todos los derechos reservados.
+        © 2026 Empaquetaduras Lina Ceballos. Todos los derechos reservados.
       </div>
     </footer>
   );

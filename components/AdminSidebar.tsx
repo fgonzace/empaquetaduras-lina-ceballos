@@ -10,8 +10,8 @@ const items = [
   { label: "Productos", href: "/admin/productos" },
   { label: "Categorias", href: "/admin/categorias" },
   { label: "Pedidos", href: "/admin/pedidos" },
+  { label: "Consultas de Fabricacion", href: "/admin/fabricacion" },
   { label: "Inventario", href: "/admin/dashboard" },
-  { label: "Consultas de Fabricacion", href: "/admin/dashboard" },
   { label: "Clientes", href: "/admin/dashboard" },
   { label: "Configuracion", href: "/admin/dashboard" },
 ];
