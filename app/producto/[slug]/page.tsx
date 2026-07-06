@@ -1,0 +1,118 @@
+import { BenefitCard } from "@/components/BenefitCard";
+import { Footer } from "@/components/Footer";
+import { Header } from "@/components/Header";
+import { ProductCard } from "@/components/ProductCard";
+import { ProductVisual } from "@/components/ProductVisual";
+import { WhatsAppButton } from "@/components/WhatsAppButton";
+import { benefits, formatPrice, products } from "@/lib/mock-data";
+import Link from "next/link";
+
+export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
+  const { slug } = await params;
+  const product = products.find((item) => item.slug === slug) ?? products[4];
+  const related = products.filter((item) => item.slug !== product.slug).slice(0, 4);
+
+  return (
+    <>
+      <Header />
+      <main className="bg-white">
+        <section className="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+          <p className="text-sm text-slate-500">Inicio / Catálogo / {product.category} / Producto</p>
+          <div className="mt-5 grid gap-8 lg:grid-cols-[1fr_1.1fr]">
+            <div>
+              <div className="grid min-h-[360px] place-items-center rounded-lg border border-zinc-200 bg-white shadow-sm">
+                <ProductVisual visual={product.visual} className="scale-150" />
+              </div>
+              <div className="mt-4 grid grid-cols-4 gap-3">
+                {[0, 1, 2, 3].map((item) => (
+                  <div key={item} className={`grid h-20 place-items-center rounded-lg border bg-white ${item === 0 ? "border-orange-500" : "border-zinc-200"}`}>
+                    <ProductVisual visual={product.visual} className="scale-50" />
+                  </div>
+                ))}
+              </div>
+            </div>
+
+            <div>
+              <h1 className="text-4xl font-black tracking-tight text-navy">{product.name}</h1>
+              <div className="mt-3 flex flex-wrap gap-5 text-sm font-bold text-slate-600">
+                <span>SKU: {product.sku}</span>
+                <span>Categoría: {product.category}</span>
+              </div>
+              <p className="mt-5 text-4xl font-black text-orange-500">{formatPrice(product.price)} <span className="text-sm text-navy">CLP</span></p>
+              <p className="mt-4 text-sm font-bold text-green-600">En stock · Más de {product.stock} unidades disponibles</p>
+              <p className="mt-5 max-w-2xl leading-7 text-slate-600">{product.description}</p>
+
+              <div className="mt-6 rounded-lg border border-zinc-200 p-5">
+                <h2 className="font-extrabold text-navy">Compatibilidad de ejemplo</h2>
+                <div className="mt-4 grid gap-4 text-sm sm:grid-cols-4">
+                  <div><p className="text-slate-500">Marca</p><p className="font-extrabold">Hyundai</p></div>
+                  <div><p className="text-slate-500">Modelo</p><p className="font-extrabold">Tucson</p></div>
+                  <div><p className="text-slate-500">Motor</p><p className="font-extrabold">2.0 G4NA</p></div>
+                  <div><p className="text-slate-500">Años</p><p className="font-extrabold">2016 - 2020</p></div>
+                </div>
+              </div>
+
+              <div className="mt-6 flex flex-col gap-4 sm:flex-row sm:items-center">
+                <div className="flex items-center rounded-md border border-zinc-200">
+                  <button className="px-4 py-3 font-bold">−</button>
+                  <span className="border-x border-zinc-200 px-5 py-3 font-bold">1</span>
+                  <button className="px-4 py-3 font-bold">+</button>
+                </div>
+                <button className="flex-1 rounded-md bg-orange-500 px-6 py-3 font-extrabold text-white hover:bg-orange-600">Agregar al carrito</button>
+                <WhatsAppButton label="Consultar por WhatsApp" outline />
+              </div>
+
+              <div className="mt-6 grid gap-3 sm:grid-cols-3">
+                {benefits.slice(0, 3).map((benefit) => (
+                  <div key={benefit.title} className="rounded-lg border border-zinc-200 p-4">
+                    <h3 className="font-extrabold text-navy">{benefit.title}</h3>
+                    <p className="mt-1 text-sm text-slate-500">{benefit.description}</p>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 rounded-lg border border-zinc-200 bg-white">
+            <div className="flex gap-8 border-b border-zinc-200 px-5">
+              {["Descripción", "Compatibilidad", "Información adicional"].map((tab, index) => (
+                <button key={tab} className={`py-4 font-extrabold ${index === 0 ? "border-b-2 border-orange-500 text-navy" : "text-slate-500"}`}>{tab}</button>
+              ))}
+            </div>
+            <div className="grid gap-8 p-5 lg:grid-cols-2">
+              <div className="leading-7 text-slate-600">
+                <p>{product.description} Material resistente a temperatura y presión para una instalación confiable.</p>
+                <ul className="mt-4 list-disc pl-5 text-sm">
+                  <li>Producto individual, nuevo y de alta calidad.</li>
+                  <li>Recomendamos confirmar modelo antes de comprar.</li>
+                  <li>Disponible para retiro en tienda.</li>
+                </ul>
+              </div>
+              <div className="overflow-hidden rounded border border-zinc-200 text-sm">
+                {["Material: Acero multicapa (MLS)", "Espesor: 1.20 mm", "Tipo de motor: Gasolina", "Garantía: 3 meses por defectos"].map((item) => (
+                  <div key={item} className="border-b border-zinc-200 px-4 py-3 last:border-b-0">{item}</div>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-8 flex items-end justify-between">
+            <h2 className="text-2xl font-black text-navy">Productos relacionados</h2>
+            <Link href="/catalogo" className="text-sm font-bold text-orange-500">Ver catálogo</Link>
+          </div>
+          <div className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {related.map((item) => (
+              <ProductCard key={item.slug} product={item} />
+            ))}
+          </div>
+        </section>
+        <section className="border-y border-zinc-200 bg-zinc-50">
+          <div className="mx-auto grid max-w-7xl gap-4 px-4 py-5 sm:px-6 md:grid-cols-4 lg:px-8">
+            {benefits.map((benefit) => <BenefitCard key={benefit.title} {...benefit} />)}
+          </div>
+        </section>
+      </main>
+      <Footer />
+    </>
+  );
+}
