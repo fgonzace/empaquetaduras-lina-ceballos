@@ -1,4 +1,4 @@
-.PHONY: help build up down restart logs app-logs db-logs ps shell install lint next-build prisma-build db-up prisma-migrate-init prisma-generate prisma-init clean
+.PHONY: help build up down restart logs app-logs db-logs ps shell install lint next-build prisma-build db-up prisma-migrate-init prisma-generate seed prisma-init clean
 
 help:
 	@echo "Comandos disponibles:"
@@ -13,11 +13,12 @@ help:
 	@echo "  make shell       Abre shell dentro del contenedor app"
 	@echo "  make install     Instala dependencias dentro del contenedor app"
 	@echo "  make lint        Ejecuta lint dentro del contenedor app"
-	@echo "  make next-build  Ejecuta build de Next dentro del contenedor app"
+	@echo "  make next-build  Genera Prisma Client y ejecuta build de Next dentro del contenedor app"
 	@echo "  make prisma-build        Construye la imagen app"
 	@echo "  make db-up               Levanta solo PostgreSQL"
-	@echo "  make prisma-migrate-init Ejecuta la migración inicial de Prisma"
+	@echo "  make prisma-migrate-init Ejecuta la migracion inicial de Prisma"
 	@echo "  make prisma-generate     Genera Prisma Client"
+	@echo "  make seed                Carga datos iniciales de catalogo"
 	@echo "  make prisma-init         Construye app, levanta DB, migra y genera Prisma Client"
 	@echo "  make clean       Detiene servicios y elimina volumen de PostgreSQL"
 
@@ -52,10 +53,10 @@ install:
 	docker compose exec app npm install
 
 lint:
-	docker compose exec app npm run lint
+	docker compose run --rm app sh -c "npx prisma generate && npm run lint"
 
 next-build:
-	docker compose exec app npm run build
+	docker compose run --rm app sh -c "npx prisma generate && npm run build"
 
 prisma-build:
 	docker compose build app
@@ -68,6 +69,9 @@ prisma-migrate-init:
 
 prisma-generate:
 	docker compose run --rm app npx prisma generate
+
+seed:
+	docker compose run --rm app sh -c "npx prisma generate && npm run prisma:seed"
 
 prisma-init: prisma-build db-up prisma-migrate-init prisma-generate
 

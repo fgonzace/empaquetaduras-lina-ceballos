@@ -1,16 +1,23 @@
+import { notFound } from "next/navigation";
 import { BenefitCard } from "@/components/BenefitCard";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
 import { ProductCard } from "@/components/ProductCard";
 import { ProductVisual } from "@/components/ProductVisual";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { benefits, formatPrice, products } from "@/lib/mock-data";
+import { benefits, formatPrice, getProductBySlug, getRelatedProducts } from "@/lib/catalog-data";
 import Link from "next/link";
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = products.find((item) => item.slug === slug) ?? products[4];
-  const related = products.filter((item) => item.slug !== product.slug).slice(0, 4);
+  const product = await getProductBySlug(slug);
+
+  if (!product) {
+    notFound();
+  }
+
+  const related = await getRelatedProducts(product, 4);
+  const years = product.yearFrom && product.yearTo ? `${product.yearFrom} - ${product.yearTo}` : product.yearFrom ? `Desde ${product.yearFrom}` : product.yearTo ? `Hasta ${product.yearTo}` : "Consultar";
 
   return (
     <>
@@ -37,18 +44,19 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <div className="mt-3 flex flex-wrap gap-5 text-sm font-bold text-slate-600">
                 <span>SKU: {product.sku}</span>
                 <span>Categoría: {product.category}</span>
+                {product.isManufactured ? <span className="text-orange-600">Fabricado</span> : null}
               </div>
               <p className="mt-5 text-4xl font-black text-orange-500">{formatPrice(product.price)} <span className="text-sm text-navy">CLP</span></p>
-              <p className="mt-4 text-sm font-bold text-green-600">En stock · Más de {product.stock} unidades disponibles</p>
+              <p className="mt-4 text-sm font-bold text-green-600">En stock · {product.stock} unidades disponibles</p>
               <p className="mt-5 max-w-2xl leading-7 text-slate-600">{product.description}</p>
 
               <div className="mt-6 rounded-lg border border-zinc-200 p-5">
-                <h2 className="font-extrabold text-navy">Compatibilidad de ejemplo</h2>
+                <h2 className="font-extrabold text-navy">Compatibilidad</h2>
                 <div className="mt-4 grid gap-4 text-sm sm:grid-cols-4">
-                  <div><p className="text-slate-500">Marca</p><p className="font-extrabold">Hyundai</p></div>
-                  <div><p className="text-slate-500">Modelo</p><p className="font-extrabold">Tucson</p></div>
-                  <div><p className="text-slate-500">Motor</p><p className="font-extrabold">2.0 G4NA</p></div>
-                  <div><p className="text-slate-500">Años</p><p className="font-extrabold">2016 - 2020</p></div>
+                  <div><p className="text-slate-500">Marca</p><p className="font-extrabold">{product.vehicleBrand || "Consultar"}</p></div>
+                  <div><p className="text-slate-500">Modelo</p><p className="font-extrabold">{product.vehicleModel || "Consultar"}</p></div>
+                  <div><p className="text-slate-500">Motor</p><p className="font-extrabold">{product.engine || "Consultar"}</p></div>
+                  <div><p className="text-slate-500">Años</p><p className="font-extrabold">{years}</p></div>
                 </div>
               </div>
 
@@ -81,7 +89,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             </div>
             <div className="grid gap-8 p-5 lg:grid-cols-2">
               <div className="leading-7 text-slate-600">
-                <p>{product.description} Material resistente a temperatura y presión para una instalación confiable.</p>
+                <p>{product.description}</p>
                 <ul className="mt-4 list-disc pl-5 text-sm">
                   <li>Producto individual, nuevo y de alta calidad.</li>
                   <li>Recomendamos confirmar modelo antes de comprar.</li>
@@ -89,7 +97,12 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </ul>
               </div>
               <div className="overflow-hidden rounded border border-zinc-200 text-sm">
-                {["Material: Acero multicapa (MLS)", "Espesor: 1.20 mm", "Tipo de motor: Gasolina", "Garantía: 3 meses por defectos"].map((item) => (
+                {[
+                  `Compatibilidad: ${product.compatibility}`,
+                  `SKU interno: ${product.sku}`,
+                  `Marca: ${product.brand || "Consultar"}`,
+                  "Retiro: Disponible en tienda",
+                ].map((item) => (
                   <div key={item} className="border-b border-zinc-200 px-4 py-3 last:border-b-0">{item}</div>
                 ))}
               </div>

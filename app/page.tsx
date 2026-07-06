@@ -5,10 +5,12 @@ import { Header } from "@/components/Header";
 import { HeroSection } from "@/components/HeroSection";
 import { ProductCard } from "@/components/ProductCard";
 import { WhatsAppButton } from "@/components/WhatsAppButton";
-import { benefits, categories, products } from "@/lib/mock-data";
+import { benefits, getFeaturedProducts, getPublicCategories } from "@/lib/catalog-data";
 import Link from "next/link";
 
-export default function Home() {
+export default async function Home() {
+  const [categories, products] = await Promise.all([getPublicCategories(5), getFeaturedProducts(5)]);
+
   return (
     <>
       <Header />
@@ -24,7 +26,9 @@ export default function Home() {
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
             {categories.map((category) => (
-              <CategoryCard key={category.name} {...category} />
+              <Link key={category.slug} href={`/catalogo?categoria=${category.slug}`}>
+                <CategoryCard {...category} />
+              </Link>
             ))}
           </div>
         </section>
@@ -40,7 +44,7 @@ export default function Home() {
             </Link>
           </div>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-5">
-            {products.slice(0, 5).map((product) => (
+            {products.map((product) => (
               <ProductCard key={product.slug} product={product} />
             ))}
           </div>
