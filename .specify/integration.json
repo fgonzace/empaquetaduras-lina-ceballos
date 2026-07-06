@@ -1,0 +1,13 @@
+{
+  "active": "codex",
+  "installed": [
+    "codex"
+  ],
+  "integrations": {
+    "codex": {
+      "key": "codex",
+      "script": "sh",
+      "skills": true
+    }
+  }
+}

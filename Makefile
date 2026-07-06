@@ -1,4 +1,4 @@
-.PHONY: help build up down restart logs app-logs db-logs ps shell install lint next-build clean
+.PHONY: help build up down restart logs app-logs db-logs ps shell install lint next-build prisma-build db-up prisma-migrate-init prisma-generate prisma-init clean
 
 help:
 	@echo "Comandos disponibles:"
@@ -14,6 +14,11 @@ help:
 	@echo "  make install     Instala dependencias dentro del contenedor app"
 	@echo "  make lint        Ejecuta lint dentro del contenedor app"
 	@echo "  make next-build  Ejecuta build de Next dentro del contenedor app"
+	@echo "  make prisma-build        Construye la imagen app"
+	@echo "  make db-up               Levanta solo PostgreSQL"
+	@echo "  make prisma-migrate-init Ejecuta la migración inicial de Prisma"
+	@echo "  make prisma-generate     Genera Prisma Client"
+	@echo "  make prisma-init         Construye app, levanta DB, migra y genera Prisma Client"
 	@echo "  make clean       Detiene servicios y elimina volumen de PostgreSQL"
 
 build:
@@ -51,6 +56,20 @@ lint:
 
 next-build:
 	docker compose exec app npm run build
+
+prisma-build:
+	docker compose build app
+
+db-up:
+	docker compose up -d db
+
+prisma-migrate-init:
+	docker compose run --rm app npx prisma migrate dev --name init
+
+prisma-generate:
+	docker compose run --rm app npx prisma generate
+
+prisma-init: prisma-build db-up prisma-migrate-init prisma-generate
 
 clean:
 	docker compose down -v

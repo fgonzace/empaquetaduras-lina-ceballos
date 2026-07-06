@@ -1,0 +1,8 @@
+{
+  "speckit": {
+    "description": "Runs specify -> plan -> tasks -> implement with review gates",
+    "name": "Full SDD Cycle",
+    "source": "bundled",
+    "version": "1.0.0"
+  }
+}
