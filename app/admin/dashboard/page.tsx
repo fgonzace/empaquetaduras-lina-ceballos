@@ -1,18 +1,61 @@
+import Link from "next/link";
 import { AdminSidebar } from "@/components/AdminSidebar";
 import { AdminTopbar } from "@/components/AdminTopbar";
 import { KpiCard } from "@/components/KpiCard";
-import { ProductVisual } from "@/components/ProductVisual";
-import { products } from "@/lib/mock-data";
+import { StatusBadge } from "@/components/StatusBadge";
+import { formatPrice } from "@/lib/catalog-data";
+import { prisma } from "@/lib/prisma";
 
-const recentOrders = [
-  ["#PED-000245", "Taller Mecánico San Jorge", "Pendiente", "$ 128.990", "25 May 2024"],
-  ["#PED-000244", "Transportes del Sur Ltda.", "En preparación", "$ 86.500", "24 May 2024"],
-  ["#PED-000243", "Industrias MetalSur", "Listo para retiro", "$ 234.800", "24 May 2024"],
-  ["#PED-000242", "Constructora Andes SPA", "Pendiente", "$ 78.650", "23 May 2024"],
-  ["#PED-000241", "Maestranza El Roble", "En preparación", "$ 145.200", "23 May 2024"],
-];
+const statusLabels: Record<string, string> = {
+  PENDIENTE: "Pendiente",
+  CONFIRMADO: "Confirmado",
+  LISTO_PARA_RETIRO: "Listo para retiro",
+  RETIRADO: "Retirado",
+  CANCELADO: "Cancelado",
+};
 
-export default function AdminDashboardPage() {
+const statusTones: Record<string, "green" | "orange" | "red" | "blue" | "slate"> = {
+  PENDIENTE: "orange",
+  CONFIRMADO: "blue",
+  LISTO_PARA_RETIRO: "green",
+  RETIRADO: "slate",
+  CANCELADO: "red",
+};
+
+function formatDate(value: Date) {
+  return new Intl.DateTimeFormat("es-CL", {
+    dateStyle: "medium",
+  }).format(value);
+}
+
+export default async function AdminDashboardPage() {
+  const [pendingOrders, activeProducts, lowStockProducts, manufacturingRequests, recentOrders, lowStockList, orderStatusCounts] = await Promise.all([
+    prisma.order.count({ where: { status: "PENDIENTE" } }),
+    prisma.product.count({ where: { isActive: true } }),
+    prisma.product.count({ where: { stock: { lte: prisma.product.fields.minStock }, isActive: true } }),
+    prisma.manufacturingRequest.count({ where: { status: { in: ["NUEVA", "EN_REVISION"] } } }),
+    prisma.order.findMany({
+      include: { customer: true },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+    }),
+    prisma.product.findMany({
+      where: {
+        isActive: true,
+        stock: { lte: prisma.product.fields.minStock },
+      },
+      include: { category: true },
+      orderBy: [{ stock: "asc" }, { name: "asc" }],
+      take: 5,
+    }),
+    prisma.order.groupBy({
+      by: ["status"],
+      _count: { status: true },
+    }),
+  ]);
+
+  const totalStatusCount = orderStatusCounts.reduce((total, item) => total + item._count.status, 0);
+
   return (
     <div className="min-h-screen bg-soft text-navy lg:flex">
       <AdminSidebar />
@@ -22,49 +65,49 @@ export default function AdminDashboardPage() {
           <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
             <div>
               <h1 className="text-4xl font-black tracking-tight">Dashboard</h1>
-              <p className="mt-2 text-slate-500">Resumen general de la gestión de Empaquetaduras Lina Ceballos</p>
+              <p className="mt-2 text-slate-500">Resumen general de la gestion de Empaquetaduras Lina Ceballos</p>
             </div>
-            <select className="rounded-md border border-zinc-200 bg-white px-4 py-3 text-sm font-bold shadow-sm">
-              <option>19 May 2024 - 25 May 2024</option>
-            </select>
+            <Link href="/admin/pedidos" className="rounded-md bg-orange-500 px-4 py-3 text-sm font-extrabold text-white shadow-sm">
+              Ver pedidos
+            </Link>
           </div>
 
           <section className="mt-8 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            <KpiCard label="Pedidos pendientes" value="24" trend="+20%" tone="orange" />
-            <KpiCard label="Productos activos" value="186" trend="+8%" />
-            <KpiCard label="Bajo stock" value="12" trend="-5%" tone="orange" />
-            <KpiCard label="Consultas de fabricación" value="17" trend="+13%" />
+            <KpiCard label="Pedidos pendientes" value={String(pendingOrders)} trend="0%" tone="orange" />
+            <KpiCard label="Productos activos" value={String(activeProducts)} trend="0%" />
+            <KpiCard label="Bajo stock" value={String(lowStockProducts)} trend="0%" tone="orange" />
+            <KpiCard label="Consultas de fabricacion" value={String(manufacturingRequests)} trend="0%" />
           </section>
 
           <section className="mt-6 grid gap-6 xl:grid-cols-[1fr_1.08fr]">
             <article className="rounded-lg border border-zinc-200 bg-white shadow-sm">
               <div className="flex items-center justify-between border-b border-zinc-200 p-5">
                 <h2 className="text-xl font-black">Pedidos recientes</h2>
-                <a className="text-sm font-bold text-orange-500" href="#">Ver todos</a>
+                <Link className="text-sm font-bold text-orange-500" href="/admin/pedidos">Ver todos</Link>
               </div>
               <div className="overflow-x-auto">
                 <table className="w-full min-w-[650px] text-left text-sm">
                   <thead className="bg-zinc-50 text-navy">
                     <tr>
-                      {["N° pedido", "Cliente", "Estado", "Total", "Fecha"].map((head) => (
+                      {["N pedido", "Cliente", "Estado", "Total", "Fecha"].map((head) => (
                         <th key={head} className="px-5 py-3 font-extrabold">{head}</th>
                       ))}
                     </tr>
                   </thead>
                   <tbody>
-                    {recentOrders.map((order) => (
-                      <tr key={order[0]} className="border-t border-zinc-100">
-                        {order.map((cell, index) => (
-                          <td key={cell} className="px-5 py-4">
-                            {index === 2 ? (
-                              <span className="rounded bg-orange-50 px-2 py-1 text-xs font-bold text-orange-600">{cell}</span>
-                            ) : (
-                              cell
-                            )}
-                          </td>
-                        ))}
-                      </tr>
-                    ))}
+                    {recentOrders.length === 0 ? (
+                      <tr><td colSpan={5} className="px-5 py-8 text-center text-slate-500">Aun no hay pedidos registrados.</td></tr>
+                    ) : (
+                      recentOrders.map((order) => (
+                        <tr key={order.id} className="border-t border-zinc-100">
+                          <td className="px-5 py-4 font-bold">{order.orderNumber}</td>
+                          <td className="px-5 py-4">{order.customer.name}</td>
+                          <td className="px-5 py-4"><StatusBadge tone={statusTones[order.status]}>{statusLabels[order.status]}</StatusBadge></td>
+                          <td className="px-5 py-4 font-bold">{formatPrice(Number(order.total.toString()))}</td>
+                          <td className="px-5 py-4">{formatDate(order.createdAt)}</td>
+                        </tr>
+                      ))
+                    )}
                   </tbody>
                 </table>
               </div>
@@ -73,71 +116,39 @@ export default function AdminDashboardPage() {
             <article className="rounded-lg border border-zinc-200 bg-white shadow-sm">
               <div className="flex items-center justify-between border-b border-zinc-200 p-5">
                 <h2 className="text-xl font-black">Productos con bajo stock</h2>
-                <a className="text-sm font-bold text-orange-500" href="#">Ver todos</a>
+                <Link className="text-sm font-bold text-orange-500" href="/admin/productos">Ver todos</Link>
               </div>
               <div className="divide-y divide-zinc-100">
-                {products.slice(4, 9).map((product, index) => (
-                  <div key={product.slug} className="grid grid-cols-[1fr_120px_120px_90px] items-center gap-4 px-5 py-3 text-sm">
-                    <div className="flex items-center gap-3">
-                      <div className="h-11 w-14 rounded bg-zinc-50">
-                        <ProductVisual visual={product.visual} className="scale-50" />
+                {lowStockList.length === 0 ? (
+                  <div className="p-8 text-center text-slate-500">No hay productos con bajo stock.</div>
+                ) : (
+                  lowStockList.map((product) => (
+                    <div key={product.id} className="grid grid-cols-[1fr_120px_120px_90px] items-center gap-4 px-5 py-3 text-sm">
+                      <div>
+                        <strong>{product.name}</strong>
+                        <p className="text-xs text-slate-500">{product.category.name}</p>
                       </div>
-                      <strong>{product.name}</strong>
+                      <span>{product.stock} unidades</span>
+                      <span>{product.minStock} minimo</span>
+                      <StatusBadge tone={product.stock === 0 ? "red" : "orange"}>{product.stock === 0 ? "Critico" : "Bajo"}</StatusBadge>
                     </div>
-                    <span>{index + 3} unidades</span>
-                    <span>{10 + index * 3} unidades</span>
-                    <span className={`rounded px-2 py-1 text-center text-xs font-bold ${index < 2 ? "bg-red-50 text-red-600" : "bg-orange-50 text-orange-600"}`}>
-                      {index < 2 ? "Crítico" : "Bajo"}
-                    </span>
-                  </div>
-                ))}
+                  ))
+                )}
               </div>
             </article>
           </section>
 
-          <section className="mt-6 grid gap-6 xl:grid-cols-[.9fr_1.1fr_1.1fr]">
-            <article className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between">
-                <h2 className="text-lg font-black">Consultas de fabricación recientes</h2>
-                <a className="text-sm font-bold text-orange-500" href="#">Ver todas</a>
-              </div>
-              <div className="mt-4 space-y-4 text-sm">
-                {["#CONS-00058 Minera Los Andes", "#CONS-00057 Taller Industrial Vásquez", "#CONS-00056 AgroServicios del Valle", "#CONS-00055 Metalúrgica Danver"].map((item) => (
-                  <div key={item} className="flex justify-between border-b border-zinc-100 pb-3 last:border-b-0">
-                    <span>{item}</span>
-                    <span className="rounded bg-blue-50 px-2 py-1 text-xs font-bold text-blue-600">Nueva</span>
-                  </div>
-                ))}
-              </div>
-            </article>
-
-            <article className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
-              <h2 className="text-lg font-black">Ventas por semana</h2>
-              <div className="mt-6 flex h-52 items-end gap-4 border-b border-l border-zinc-200 px-4">
-                {[25, 43, 70, 28, 82, 48, 90].map((height, index) => (
-                  <span key={index} className="flex-1 rounded-t bg-gradient-to-t from-orange-100 to-orange-500" style={{ height: `${height}%` }} />
-                ))}
-              </div>
-              <p className="mt-4 text-sm text-slate-500">Total semanal</p>
-              <p className="text-3xl font-black">$ 2.145.600</p>
-            </article>
-
-            <article className="rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
-              <h2 className="text-lg font-black">Distribución de pedidos por estado</h2>
-              <div className="mt-6 grid gap-6 md:grid-cols-[190px_1fr] md:items-center">
-                <div className="mx-auto h-40 w-40 rounded-full bg-[conic-gradient(#ff5a14_0_36%,#0b67b2_36%_63%,#1db45a_63%_87%,#94a3b8_87%)] p-10">
-                  <div className="h-full w-full rounded-full bg-white" />
+          <section className="mt-6 rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
+            <h2 className="text-lg font-black">Distribucion de pedidos por estado</h2>
+            <div className="mt-5 grid gap-3 md:grid-cols-5">
+              {orderStatusCounts.map((item) => (
+                <div key={item.status} className="rounded-md bg-zinc-50 p-4">
+                  <p className="text-xs font-extrabold uppercase text-slate-500">{statusLabels[item.status]}</p>
+                  <p className="mt-2 text-2xl font-black">{item._count.status}</p>
                 </div>
-                <div className="space-y-3 text-sm">
-                  {["Pendiente 24 (36%)", "En preparación 18 (27%)", "Listo para retiro 16 (24%)", "Cancelado 5 (8%)"].map((item) => (
-                    <div key={item} className="flex justify-between">
-                      <span>{item}</span>
-                    </div>
-                  ))}
-                  <div className="border-t border-zinc-200 pt-3 font-black">Total 63 pedidos</div>
-                </div>
-              </div>
-            </article>
+              ))}
+              {totalStatusCount === 0 ? <p className="text-sm text-slate-500">Sin pedidos para graficar.</p> : null}
+            </div>
           </section>
         </main>
       </div>
