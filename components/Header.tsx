@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { BrandLogo } from "./BrandLogo";
+import { HeaderCartLink } from "./HeaderCartLink";
 import { WhatsAppButton } from "./WhatsAppButton";
 
 const navItems = [
@@ -9,7 +10,7 @@ const navItems = [
   { href: "#contacto", label: "Contacto" },
 ];
 
-export function Header({ cartCount = 0 }: { cartCount?: number }) {
+export function Header() {
   return (
     <header className="bg-navy text-white shadow-lg">
       <div className="mx-auto flex max-w-7xl items-center justify-between gap-6 px-4 py-4 sm:px-6 lg:px-8">
@@ -22,13 +23,7 @@ export function Header({ cartCount = 0 }: { cartCount?: number }) {
           ))}
         </nav>
         <div className="flex items-center gap-3">
-          <Link
-            href="/carrito"
-            className="hidden items-center gap-2 rounded-md border border-white/40 px-4 py-2.5 text-sm font-bold transition hover:border-orange-500 sm:inline-flex"
-          >
-            <span>Carrito</span>
-            <span className="grid h-5 w-5 place-items-center rounded-full bg-orange-500 text-xs text-white">{cartCount}</span>
-          </Link>
+          <HeaderCartLink />
           <WhatsAppButton />
         </div>
       </div>

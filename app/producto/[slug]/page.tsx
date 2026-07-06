@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { AddToCartButton } from "@/components/AddToCartButton";
 import { BenefitCard } from "@/components/BenefitCard";
 import { Footer } from "@/components/Footer";
 import { Header } from "@/components/Header";
@@ -66,7 +67,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   <span className="border-x border-zinc-200 px-5 py-3 font-bold">1</span>
                   <button className="px-4 py-3 font-bold">+</button>
                 </div>
-                <button className="flex-1 rounded-md bg-orange-500 px-6 py-3 font-extrabold text-white hover:bg-orange-600">Agregar al carrito</button>
+                <AddToCartButton
+                  product={product}
+                  className="flex-1 rounded-md bg-orange-500 px-6 py-3 font-extrabold text-white hover:bg-orange-600 disabled:bg-slate-300"
+                />
                 <WhatsAppButton label="Consultar por WhatsApp" outline />
               </div>
 

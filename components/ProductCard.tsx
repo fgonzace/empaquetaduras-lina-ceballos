@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { AddToCartButton } from "@/components/AddToCartButton";
 import type { PublicProduct } from "@/lib/catalog-data";
 import { formatPrice } from "@/lib/catalog-data";
 import { ProductVisual } from "./ProductVisual";
@@ -18,9 +19,10 @@ export function ProductCard({ product }: { product: PublicProduct }) {
         <p className="mt-1 text-center text-lg font-black text-orange-500">{formatPrice(product.price)}</p>
         <p className="mt-1 text-center text-xs font-bold text-slate-500">Stock: {product.stock}</p>
       </Link>
-      <button className="mt-3 rounded-md border border-orange-500 px-3 py-2 text-xs font-bold text-orange-500 transition hover:bg-orange-500 hover:text-white">
-        Agregar al carrito
-      </button>
+      <AddToCartButton
+        product={product}
+        className="mt-3 rounded-md border border-orange-500 px-3 py-2 text-xs font-bold text-orange-500 transition hover:bg-orange-500 hover:text-white disabled:border-slate-300 disabled:text-slate-400"
+      />
     </article>
   );
 }
