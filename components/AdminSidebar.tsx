@@ -11,7 +11,7 @@ const items = [
   { label: "Categorias", href: "/admin/categorias" },
   { label: "Pedidos", href: "/admin/pedidos" },
   { label: "Consultas de Fabricacion", href: "/admin/fabricacion" },
-  { label: "Inventario", href: "/admin/dashboard" },
+  { label: "Inventario", href: "/admin/inventario" },
   { label: "Clientes", href: "/admin/dashboard" },
   { label: "Configuracion", href: "/admin/dashboard" },
 ];
