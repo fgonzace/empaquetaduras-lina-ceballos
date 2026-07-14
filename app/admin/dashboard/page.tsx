@@ -22,6 +22,28 @@ const statusTones: Record<string, "green" | "orange" | "red" | "blue" | "slate">
   CANCELADO: "red",
 };
 
+type RecentOrder = {
+  id: string;
+  orderNumber: string;
+  status: string;
+  total: { toString(): string };
+  createdAt: Date;
+  customer: { name: string };
+};
+
+type LowStockProduct = {
+  id: string;
+  name: string;
+  stock: number;
+  minStock: number;
+  category: { name: string };
+};
+
+type OrderStatusCount = {
+  status: string;
+  _count: { status: number };
+};
+
 function formatDate(value: Date) {
   return new Intl.DateTimeFormat("es-CL", {
     dateStyle: "medium",
@@ -54,7 +76,7 @@ export default async function AdminDashboardPage() {
     }),
   ]);
 
-  const totalStatusCount = orderStatusCounts.reduce((total, item) => total + item._count.status, 0);
+  const totalStatusCount = (orderStatusCounts as OrderStatusCount[]).reduce((total, item) => total + item._count.status, 0);
 
   return (
     <div className="min-h-screen bg-soft text-navy lg:flex">
@@ -98,7 +120,7 @@ export default async function AdminDashboardPage() {
                     {recentOrders.length === 0 ? (
                       <tr><td colSpan={5} className="px-5 py-8 text-center text-slate-500">Aun no hay pedidos registrados.</td></tr>
                     ) : (
-                      recentOrders.map((order) => (
+                      (recentOrders as RecentOrder[]).map((order) => (
                         <tr key={order.id} className="border-t border-zinc-100">
                           <td className="px-5 py-4 font-bold">{order.orderNumber}</td>
                           <td className="px-5 py-4">{order.customer.name}</td>
@@ -122,7 +144,7 @@ export default async function AdminDashboardPage() {
                 {lowStockList.length === 0 ? (
                   <div className="p-8 text-center text-slate-500">No hay productos con bajo stock.</div>
                 ) : (
-                  lowStockList.map((product) => (
+                  (lowStockList as LowStockProduct[]).map((product) => (
                     <div key={product.id} className="grid grid-cols-[1fr_120px_120px_90px] items-center gap-4 px-5 py-3 text-sm">
                       <div>
                         <strong>{product.name}</strong>
@@ -141,7 +163,7 @@ export default async function AdminDashboardPage() {
           <section className="mt-6 rounded-lg border border-zinc-200 bg-white p-5 shadow-sm">
             <h2 className="text-lg font-black">Distribucion de pedidos por estado</h2>
             <div className="mt-5 grid gap-3 md:grid-cols-5">
-              {orderStatusCounts.map((item) => (
+              {(orderStatusCounts as OrderStatusCount[]).map((item) => (
                 <div key={item.status} className="rounded-md bg-zinc-50 p-4">
                   <p className="text-xs font-extrabold uppercase text-slate-500">{statusLabels[item.status]}</p>
                   <p className="mt-2 text-2xl font-black">{item._count.status}</p>

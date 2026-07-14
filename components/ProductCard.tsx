@@ -12,8 +12,12 @@ export function ProductCard({ product }: { product: PublicProduct }) {
           <span className="self-start rounded bg-zinc-100 px-2 py-1 text-[11px] font-bold text-slate-700">{product.category}</span>
           {product.isFeatured ? <span className="rounded bg-orange-50 px-2 py-1 text-[11px] font-black text-orange-600">Destacado</span> : null}
         </div>
-        <div className="mt-2 grid h-32 place-items-center rounded-md bg-gradient-to-br from-white to-zinc-50">
-          <ProductVisual visual={product.visual} />
+        <div className="mt-2 grid h-32 place-items-center overflow-hidden rounded-md bg-gradient-to-br from-white to-zinc-50">
+          {product.imageUrl ? (
+            <img src={product.imageUrl} alt={product.imageAlt ?? product.name} className="h-full w-full object-contain p-2 transition group-hover:scale-105" />
+          ) : (
+            <ProductVisual visual={product.visual} />
+          )}
         </div>
         <h3 className="mt-3 min-h-10 text-center text-sm font-extrabold text-navy">{product.name}</h3>
         <p className="mt-1 text-center text-lg font-black text-orange-500">{formatPrice(product.price)}</p>

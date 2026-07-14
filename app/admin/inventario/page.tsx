@@ -27,6 +27,29 @@ function formatDate(value: Date) {
   }).format(value);
 }
 
+type InventoryProduct = {
+  id: string;
+  name: string;
+  internalSku: string | null;
+  stock: number;
+  minStock: number;
+  category: { name: string };
+};
+
+type InventoryMovementRow = {
+  id: string;
+  type: string;
+  quantity: number;
+  previousStock: number;
+  newStock: number;
+  reason: string | null;
+  createdAt: Date;
+  product: {
+    name: string;
+    internalSku: string | null;
+  };
+};
+
 export default async function AdminInventarioPage() {
   const [products, movements] = await Promise.all([
     prisma.product.findMany({
@@ -47,8 +70,10 @@ export default async function AdminInventarioPage() {
     }),
   ]);
 
-  const lowStockCount = products.filter((product) => product.stock <= product.minStock).length;
-  const totalStock = products.reduce((sum, product) => sum + product.stock, 0);
+  const typedProducts = products as InventoryProduct[];
+  const typedMovements = movements as InventoryMovementRow[];
+  const lowStockCount = typedProducts.filter((product) => product.stock <= product.minStock).length;
+  const totalStock = typedProducts.reduce((sum, product) => sum + product.stock, 0);
 
   return (
     <div className="min-h-screen bg-soft text-navy lg:flex">
@@ -63,7 +88,7 @@ export default async function AdminInventarioPage() {
               <p className="mt-2 max-w-2xl text-slate-500">Revisa stock y registra ajustes manuales con trazabilidad.</p>
             </div>
             <div className="grid gap-2 sm:grid-cols-3">
-              <div className="rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm font-bold shadow-sm">{products.length} productos</div>
+              <div className="rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm font-bold shadow-sm">{typedProducts.length} productos</div>
               <div className="rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm font-bold shadow-sm">{totalStock} unidades</div>
               <div className="rounded-lg border border-zinc-200 bg-white px-4 py-3 text-sm font-bold shadow-sm">{lowStockCount} bajo stock</div>
             </div>
@@ -76,10 +101,10 @@ export default async function AdminInventarioPage() {
                 <p className="mt-1 text-sm text-slate-500">Cada ajuste genera un movimiento de inventario.</p>
               </div>
               <div className="divide-y divide-zinc-100">
-                {products.length === 0 ? (
+                {typedProducts.length === 0 ? (
                   <div className="p-8 text-center text-slate-500">No hay productos registrados.</div>
                 ) : (
-                  products.map((product) => {
+                  typedProducts.map((product) => {
                     const lowStock = product.stock <= product.minStock;
 
                     return (
@@ -136,11 +161,11 @@ export default async function AdminInventarioPage() {
               <div className="border-b border-zinc-200 p-5">
                 <h2 className="text-xl font-black">Movimientos recientes</h2>
               </div>
-              {movements.length === 0 ? (
+              {typedMovements.length === 0 ? (
                 <div className="p-8 text-center text-slate-500">Aun no hay movimientos de inventario.</div>
               ) : (
                 <div className="divide-y divide-zinc-100">
-                  {movements.map((movement) => (
+                  {typedMovements.map((movement) => (
                     <div key={movement.id} className="p-5 text-sm">
                       <div className="flex flex-wrap items-center justify-between gap-3">
                         <div>

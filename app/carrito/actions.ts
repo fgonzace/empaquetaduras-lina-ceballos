@@ -37,6 +37,15 @@ function createOrderNumber() {
   return `PED-${date}-${suffix}`;
 }
 
+type CheckoutProduct = {
+  id: string;
+  slug: string;
+  name: string;
+  internalSku: string | null;
+  price: { toString(): string };
+  stock: number;
+};
+
 export async function createPickupOrder(_state: CheckoutState, formData: FormData): Promise<CheckoutState> {
   let redirectTo = "";
 
@@ -67,7 +76,7 @@ export async function createPickupOrder(_state: CheckoutState, formData: FormDat
 
     const slugs = [...uniqueItems.keys()];
 
-    const orderNumber = await prisma.$transaction(async (tx) => {
+    const orderNumber = await prisma.$transaction(async (tx: any) => {
       const products = await tx.product.findMany({
         where: {
           slug: { in: slugs },
@@ -89,7 +98,7 @@ export async function createPickupOrder(_state: CheckoutState, formData: FormDat
       }
 
       let subtotal = 0;
-      const orderItems = products.map((product) => {
+      const orderItems = (products as CheckoutProduct[]).map((product) => {
         const quantity = uniqueItems.get(product.slug) || 0;
 
         if (quantity > product.stock) {

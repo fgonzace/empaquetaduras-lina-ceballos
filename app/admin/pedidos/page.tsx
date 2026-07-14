@@ -36,6 +36,30 @@ type OrdersSearchParams = Promise<{
   estado?: string;
 }>;
 
+type OrderStatusCount = {
+  status: string;
+  _count: { status: number };
+};
+
+type OrderRow = {
+  id: string;
+  orderNumber: string;
+  status: string;
+  createdAt: Date;
+  pickupName: string;
+  pickupPhone: string;
+  pickupEmail: string | null;
+  notes: string | null;
+  total: { toString(): string };
+  items: {
+    id: string;
+    productName: string;
+    productInternalSku: string | null;
+    quantity: number;
+    subtotal: { toString(): string };
+  }[];
+};
+
 export default async function AdminPedidosPage({ searchParams }: { searchParams: OrdersSearchParams }) {
   const params = await searchParams;
   const selectedStatus = statusOptions.includes((params.estado || "") as OrderStatusValue) ? (params.estado as OrderStatusValue) : undefined;
@@ -58,8 +82,10 @@ export default async function AdminPedidosPage({ searchParams }: { searchParams:
     }),
   ]);
 
-  const countByStatus = new Map(counts.map((item) => [item.status, item._count.status]));
-  const totalOrders = counts.reduce((total, item) => total + item._count.status, 0);
+  const typedCounts = counts as OrderStatusCount[];
+  const typedOrders = orders as OrderRow[];
+  const countByStatus = new Map(typedCounts.map((item) => [item.status, item._count.status]));
+  const totalOrders = typedCounts.reduce((total, item) => total + item._count.status, 0);
 
   return (
     <div className="min-h-screen bg-soft text-navy lg:flex">
@@ -99,11 +125,11 @@ export default async function AdminPedidosPage({ searchParams }: { searchParams:
             <div className="border-b border-zinc-200 p-5">
               <h2 className="text-xl font-black">Listado de pedidos</h2>
             </div>
-            {orders.length === 0 ? (
+            {typedOrders.length === 0 ? (
               <div className="p-8 text-center text-slate-500">No hay pedidos para mostrar.</div>
             ) : (
               <div className="divide-y divide-zinc-100">
-                {orders.map((order) => (
+                {typedOrders.map((order) => (
                   <article key={order.id} className="grid gap-5 p-5 xl:grid-cols-[minmax(280px,420px)_1fr_260px]">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">

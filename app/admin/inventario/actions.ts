@@ -43,7 +43,7 @@ export async function adjustInventory(formData: FormData) {
     throw new Error("La razon del ajuste es obligatoria.");
   }
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: any) => {
     const product = await tx.product.findUnique({
       where: { id: productId },
       select: { id: true, stock: true },

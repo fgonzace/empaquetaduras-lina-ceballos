@@ -38,7 +38,7 @@ export async function updateOrderStatus(formData: FormData) {
     throw new Error("Estado de pedido invalido.");
   }
 
-  await prisma.$transaction(async (tx) => {
+  await prisma.$transaction(async (tx: any) => {
     const order = await tx.order.findUnique({
       where: { id },
       include: {

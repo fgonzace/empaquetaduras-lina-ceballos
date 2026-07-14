@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { AdminLogoutButton } from "./AdminLogoutButton";
 import { BrandLogo } from "./BrandLogo";
 import { WhatsAppButton } from "./WhatsAppButton";
 
@@ -12,8 +13,9 @@ const items = [
   { label: "Pedidos", href: "/admin/pedidos" },
   { label: "Consultas de Fabricacion", href: "/admin/fabricacion" },
   { label: "Inventario", href: "/admin/inventario" },
-  { label: "Clientes", href: "/admin/dashboard" },
-  { label: "Configuracion", href: "/admin/dashboard" },
+  { label: "Clientes", href: "/admin/clientes" },
+  { label: "Contenido", href: "/admin/contenido" },
+  { label: "Configuracion", href: "/admin/configuracion" },
 ];
 
 export function AdminSidebar() {
@@ -45,6 +47,7 @@ export function AdminSidebar() {
         <div className="mt-4">
           <WhatsAppButton label="Consultar ahora" outline />
         </div>
+        <AdminLogoutButton />
       </div>
     </aside>
   );

@@ -2,6 +2,11 @@ import { prisma } from "@/lib/prisma";
 
 export type ProductVisualName = "gasket" | "spray" | "tube" | "jug" | "seal" | "rings";
 
+export type PublicProductImage = {
+  url: string;
+  altText: string | null;
+};
+
 export type PublicProduct = {
   slug: string;
   name: string;
@@ -12,6 +17,11 @@ export type PublicProduct = {
   description: string;
   compatibility: string;
   visual: ProductVisualName;
+  images: PublicProductImage[];
+  imageUrl: string | null;
+  imageAlt: string | null;
+  isActive: boolean;
+  categoryIsActive: boolean;
   isFeatured: boolean;
   isManufactured: boolean;
   brand: string | null;
@@ -44,6 +54,11 @@ export const formatPrice = (value: number) =>
     maximumFractionDigits: 0,
   }).format(value);
 
+const productImagesInclude = {
+  orderBy: [{ sortOrder: "asc" as const }, { createdAt: "asc" as const }],
+  take: 5,
+};
+
 function visualForCategory(slug: string): ProductVisualName {
   if (slug.includes("limpieza")) return "spray";
   if (slug.includes("silicona") || slug.includes("sellador")) return "tube";
@@ -65,13 +80,14 @@ function compatibilityForProduct(product: {
   return [vehicle, years].filter(Boolean).join(" ") || "Consultar compatibilidad";
 }
 
-function toPublicProduct(product: {
+type ProductWithCategory = {
   slug: string;
   name: string;
   description: string | null;
   price: { toString(): string };
   stock: number;
   internalSku: string | null;
+  isActive: boolean;
   isFeatured: boolean;
   isManufactured: boolean;
   brand: string | null;
@@ -80,8 +96,24 @@ function toPublicProduct(product: {
   engine: string | null;
   yearFrom: number | null;
   yearTo: number | null;
-  category: { name: string; slug: string };
-}): PublicProduct {
+  category: { name: string; slug: string; isActive: boolean };
+  images: { url: string; altText: string | null }[];
+};
+
+type CategoryWithCount = {
+  name: string;
+  slug: string;
+  description: string | null;
+  _count: { products: number };
+};
+
+function toPublicProduct(product: ProductWithCategory): PublicProduct {
+  const images = product.images.map((image) => ({
+    url: image.url,
+    altText: image.altText,
+  }));
+  const image = images[0];
+
   return {
     slug: product.slug,
     name: product.name,
@@ -92,6 +124,11 @@ function toPublicProduct(product: {
     description: product.description || "Producto individual disponible para retiro en tienda.",
     compatibility: compatibilityForProduct(product),
     visual: visualForCategory(product.category.slug),
+    images,
+    imageUrl: image?.url ?? null,
+    imageAlt: image?.altText ?? product.name,
+    isActive: product.isActive,
+    categoryIsActive: product.category.isActive,
     isFeatured: product.isFeatured,
     isManufactured: product.isManufactured,
     brand: product.brand,
@@ -117,7 +154,7 @@ export async function getPublicCategories(limit?: number): Promise<PublicCategor
     take: limit,
   });
 
-  return categories.map((category) => ({
+  return (categories as CategoryWithCount[]).map((category) => ({
     name: category.name,
     slug: category.slug,
     description: category.description || "Productos individuales para retiro en tienda.",
@@ -133,12 +170,12 @@ export async function getFeaturedProducts(limit = 5): Promise<PublicProduct[]> {
       isFeatured: true,
       category: { isActive: true },
     },
-    include: { category: true },
+    include: { category: true, images: productImagesInclude },
     orderBy: [{ updatedAt: "desc" }],
     take: limit,
   });
 
-  return products.map(toPublicProduct);
+  return (products as ProductWithCategory[]).map(toPublicProduct);
 }
 
 export async function getCatalogProducts({
@@ -170,24 +207,20 @@ export async function getCatalogProducts({
           }
         : {}),
     },
-    include: { category: true },
+    include: { category: true, images: productImagesInclude },
     orderBy: [{ isFeatured: "desc" }, { name: "asc" }],
   });
 
-  return products.map(toPublicProduct);
+  return (products as ProductWithCategory[]).map(toPublicProduct);
 }
 
 export async function getProductBySlug(slug: string): Promise<PublicProduct | null> {
   const product = await prisma.product.findFirst({
-    where: {
-      slug,
-      isActive: true,
-      category: { isActive: true },
-    },
-    include: { category: true },
+    where: { slug },
+    include: { category: true, images: productImagesInclude },
   });
 
-  return product ? toPublicProduct(product) : null;
+  return product ? toPublicProduct(product as ProductWithCategory) : null;
 }
 
 export async function getRelatedProducts(product: PublicProduct, limit = 4): Promise<PublicProduct[]> {
@@ -200,10 +233,10 @@ export async function getRelatedProducts(product: PublicProduct, limit = 4): Pro
         name: product.category,
       },
     },
-    include: { category: true },
+    include: { category: true, images: productImagesInclude },
     orderBy: [{ isFeatured: "desc" }, { name: "asc" }],
     take: limit,
   });
 
-  return products.map(toPublicProduct);
+  return (products as ProductWithCategory[]).map(toPublicProduct);
 }

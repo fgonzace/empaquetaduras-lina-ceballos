@@ -37,6 +37,29 @@ function formatDate(value: Date) {
 
 type SearchParams = Promise<{ estado?: string }>;
 
+type ManufacturingRequestRow = {
+  id: string;
+  requestNumber: string;
+  status: string;
+  createdAt: Date;
+  name: string;
+  phone: string;
+  email: string | null;
+  contactPref: string;
+  vehicleBrand: string;
+  vehicleModel: string;
+  vehicleYear: number | null;
+  engine: string;
+  gasketType: string;
+  description: string;
+  adminNotes: string | null;
+};
+
+type StatusCount = {
+  status: string;
+  _count: { status: number };
+};
+
 export default async function AdminFabricacionPage({ searchParams }: { searchParams: SearchParams }) {
   const params = await searchParams;
   const selectedStatus = statuses.includes((params.estado || "") as ManufacturingStatus) ? (params.estado as ManufacturingStatus) : undefined;
@@ -53,8 +76,10 @@ export default async function AdminFabricacionPage({ searchParams }: { searchPar
     }),
   ]);
 
-  const countByStatus = new Map(counts.map((item) => [item.status, item._count.status]));
-  const total = counts.reduce((sum, item) => sum + item._count.status, 0);
+  const typedCounts = counts as StatusCount[];
+  const typedRequests = requests as ManufacturingRequestRow[];
+  const countByStatus = new Map(typedCounts.map((item) => [item.status, item._count.status]));
+  const total = typedCounts.reduce((sum, item) => sum + item._count.status, 0);
 
   return (
     <div className="min-h-screen bg-soft text-navy lg:flex">
@@ -94,11 +119,11 @@ export default async function AdminFabricacionPage({ searchParams }: { searchPar
             <div className="border-b border-zinc-200 p-5">
               <h2 className="text-xl font-black">Solicitudes recibidas</h2>
             </div>
-            {requests.length === 0 ? (
+            {typedRequests.length === 0 ? (
               <div className="p-8 text-center text-slate-500">No hay solicitudes para mostrar.</div>
             ) : (
               <div className="divide-y divide-zinc-100">
-                {requests.map((request) => (
+                {typedRequests.map((request) => (
                   <article key={request.id} className="grid gap-5 p-5 xl:grid-cols-[minmax(280px,420px)_1fr_320px]">
                     <div>
                       <div className="flex flex-wrap items-center gap-2">

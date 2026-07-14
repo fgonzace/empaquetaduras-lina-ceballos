@@ -11,10 +11,17 @@ type ProductCategory = {
   name: string;
 };
 
+type ProductImage = {
+  url: string;
+  altText: string | null;
+  isPrimary: boolean;
+};
+
 type ProductWithCategory = {
   id: string;
   categoryId: string;
   category: ProductCategory;
+  images: ProductImage[];
   name: string;
   slug: string;
   description: string | null;
@@ -36,7 +43,13 @@ type ProductWithCategory = {
 export default async function AdminProductosPage() {
   const [products, categories]: [ProductWithCategory[], ProductCategory[]] = await Promise.all([
     prisma.product.findMany({
-      include: { category: true },
+      include: {
+        category: true,
+        images: {
+          orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }],
+          take: 5,
+        },
+      },
       orderBy: [{ createdAt: "desc" }],
     }),
     prisma.category.findMany({
